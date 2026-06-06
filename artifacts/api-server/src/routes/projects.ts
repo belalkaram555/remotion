@@ -38,6 +38,9 @@ router.post("/projects", async (req, res) => {
   if (!body.success) {
     return res.status(400).json({ error: body.error.message });
   }
+  if (!body.data.title.trim()) {
+    return res.status(400).json({ error: "title is required" });
+  }
   try {
     const id = randomUUID();
     const now = new Date();
@@ -45,7 +48,7 @@ router.post("/projects", async (req, res) => {
       .insert(videoProjectsTable)
       .values({
         id,
-        title: body.data.title,
+        title: body.data.title.trim(),
         jsonSpec: body.data.jsonSpec,
         status: "draft",
         createdAt: now,

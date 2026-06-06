@@ -85,8 +85,8 @@ export default function Jobs() {
                       </TableCell>
                       <TableCell className="w-[30%]">
                         <div className="flex items-center gap-2">
-                          <Progress value={job.progress} className="h-2" />
-                          <span className="text-xs text-muted-foreground w-8 text-right">{Math.round(job.progress)}%</span>
+                          <Progress value={job.progress * 100} className="h-2" />
+                          <span className="text-xs text-muted-foreground w-8 text-right">{Math.round(job.progress * 100)}%</span>
                         </div>
                         {job.errorMessage && (
                           <p className="text-xs text-destructive mt-1 truncate max-w-[200px]" title={job.errorMessage}>
