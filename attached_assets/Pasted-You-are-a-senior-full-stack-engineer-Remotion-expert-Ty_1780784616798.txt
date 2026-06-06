@@ -1,0 +1,507 @@
+You are a senior full-stack engineer, Remotion expert, TypeScript architect, and SaaS product builder.
+
+I want you to build a complete JSON-to-Video Generator web application using Remotion.
+
+Very important:
+This project must NOT use any AI API.
+Do not integrate OpenAI, Gemini, Claude, or any other AI model.
+The user will manually provide a structured JSON video prompt.
+The application must understand the JSON, validate it, preview it, and render it into a real MP4 video using Remotion.
+
+Project name:
+JSON Motion Studio
+
+Main concept:
+The user enters a JSON object called VideoSpec.
+The app validates the JSON using Zod.
+The app passes the validated VideoSpec to predefined Remotion templates.
+The user previews the video using @remotion/player.
+The user exports the final video using @remotion/renderer.
+
+Core workflow:
+1. User opens the web app.
+2. User pastes a JSON video prompt into a JSON editor.
+3. The app validates the JSON.
+4. If the JSON has errors, show clear validation errors.
+5. If the JSON is valid, show a live video preview.
+6. User can optionally edit the JSON or use a visual scene editor.
+7. User clicks “Render MP4”.
+8. Backend renders the video using Remotion.
+9. User downloads the final MP4.
+
+Tech stack:
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Monaco Editor or CodeMirror for JSON editing
+- Zod for JSON schema validation
+- Remotion
+- @remotion/player for browser preview
+- @remotion/renderer for server-side rendering
+- Node.js render worker
+- BullMQ + Redis for render queue
+- Prisma ORM
+- PostgreSQL
+- Local file storage for development
+- Optional S3-compatible storage for production
+- No AI API at all
+
+Important security rule:
+Do not execute arbitrary user-generated JavaScript or TSX.
+The user only provides JSON data.
+The app must render the JSON through safe predefined Remotion components.
+Never allow custom code execution from the JSON.
+
+Required pages:
+1. Landing Page
+2. Dashboard
+3. JSON Generator Page
+4. Video Preview Page
+5. Video Editor Page
+6. Render Jobs Page
+7. Settings Page
+
+Main user interface:
+The main page should have two columns:
+Left side:
+- JSON editor
+- Validate JSON button
+- Load example JSON button
+- Save project button
+- Render MP4 button
+
+Right side:
+- Remotion Player live preview
+- Video details
+- Render status
+- Download button after render
+
+The UI must be premium and modern.
+Dark mode first.
+Arabic and English friendly.
+Support RTL Arabic text inside videos.
+
+Main colors:
+- Deep navy: #07111F
+- Dark card: #0F1B2D
+- Electric cyan: #00D4FF
+- Mint green: #35F2A1
+- White: #FFFFFF
+- Muted gray: #A9B4C2
+
+VideoSpec JSON schema:
+
+{
+  "title": "string",
+  "format": "vertical | square | landscape",
+  "width": "number optional",
+  "height": "number optional",
+  "fps": "number, default 30",
+  "durationSeconds": "number",
+  "style": "premium_3d | travel_ad | corporate | educational | product_promo | social_media",
+  "language": "ar | en | egyptian_arabic",
+  "direction": "rtl | ltr",
+  "brand": {
+    "logoUrl": "string or null",
+    "primaryColor": "string",
+    "secondaryColor": "string",
+    "accentColor": "string",
+    "backgroundColor": "string",
+    "phone": "string or null",
+    "website": "string or null",
+    "ctaText": "string"
+  },
+  "audio": {
+    "backgroundMusicUrl": "string or null",
+    "voiceoverUrl": "string or null",
+    "volume": "number between 0 and 1"
+  },
+  "voiceover": {
+    "enabled": "boolean",
+    "script": "string"
+  },
+  "scenes": [
+    {
+      "id": "string",
+      "durationSeconds": "number",
+      "headline": "string",
+      "subheadline": "string",
+      "onScreenText": "string",
+      "visualType": "gradient | airplane | route_map | icons | image | video | abstract | cta | statistics | product | logo",
+      "backgroundUrl": "string or null",
+      "imageUrl": "string or null",
+      "videoUrl": "string or null",
+      "animation": "fade | slide | zoom | pop | parallax | route_line | countdown | none",
+      "layout": "center | top | bottom | split | card | full_screen",
+      "elements": [
+        {
+          "type": "text | image | logo | shape | icon | cta | price | badge",
+          "content": "string",
+          "x": "number",
+          "y": "number",
+          "width": "number",
+          "height": "number",
+          "fontSize": "number",
+          "color": "string",
+          "animation": "fade | slide | zoom | pop | none"
+        }
+      ]
+    }
+  ]
+}
+
+Validation rules:
+- title is required.
+- format is required.
+- durationSeconds is required.
+- scenes array must have at least 1 scene.
+- Total scene durations must equal durationSeconds.
+- fps default is 30.
+- If format is vertical, width = 1080 and height = 1920.
+- If format is square, width = 1080 and height = 1080.
+- If format is landscape, width = 1920 and height = 1080.
+- Arabic language must use direction rtl.
+- English language must use direction ltr.
+- Colors must be valid hex colors.
+- animation must be one of the allowed values.
+- visualType must be one of the allowed values.
+
+File structure:
+
+src/
+  app/
+    page.tsx
+    dashboard/page.tsx
+    generator/page.tsx
+    editor/[id]/page.tsx
+    jobs/page.tsx
+    settings/page.tsx
+    api/
+      projects/route.ts
+      render/route.ts
+      jobs/[id]/route.ts
+  components/
+    ui/
+    layout/
+    JsonEditor.tsx
+    VideoPreview.tsx
+    SceneTimeline.tsx
+    ValidationPanel.tsx
+    RenderButton.tsx
+    ProjectCard.tsx
+  lib/
+    videoSpecSchema.ts
+    formatVideoSpec.ts
+    storage.ts
+    prisma.ts
+    renderQueue.ts
+  remotion/
+    index.ts
+    Root.tsx
+    types.ts
+    defaultVideoSpec.ts
+    components/
+      PromptVideo.tsx
+      SceneRenderer.tsx
+      Background.tsx
+      TextBlock.tsx
+      LogoBlock.tsx
+      CTA.tsx
+      RouteMap.tsx
+      AirplaneVisual.tsx
+      AbstractVisual.tsx
+      ProductVisual.tsx
+      PriceBadge.tsx
+  workers/
+    render-worker.ts
+  prisma/
+    schema.prisma
+
+Database models:
+
+User:
+- id
+- name
+- email
+- createdAt
+
+VideoProject:
+- id
+- title
+- jsonSpec
+- status: draft | rendering | completed | failed
+- outputUrl
+- thumbnailUrl
+- createdAt
+- updatedAt
+
+RenderJob:
+- id
+- projectId
+- status: queued | rendering | completed | failed
+- progress
+- outputUrl
+- errorMessage
+- createdAt
+- updatedAt
+
+Remotion requirements:
+
+Create one main Remotion composition called JsonPromptVideo.
+
+Root.tsx:
+- Register the composition.
+- Use width and height from videoSpec.
+- Use fps from videoSpec.
+- Use durationInFrames = durationSeconds * fps.
+- Pass videoSpec as props.
+
+PromptVideo.tsx:
+- Receive videoSpec.
+- Render all scenes using Remotion Sequence.
+- Calculate each scene start frame based on previous scene durations.
+- Render SceneRenderer for each scene.
+- Add background music if audio.backgroundMusicUrl exists.
+- Add voiceover if audio.voiceoverUrl exists.
+
+SceneRenderer.tsx:
+- Render according to scene.visualType.
+- Render headline, subheadline, onScreenText.
+- Render scene.elements if provided.
+- Apply animation using:
+  - useCurrentFrame
+  - interpolate
+  - spring
+  - AbsoluteFill
+  - Sequence
+- Support RTL Arabic correctly.
+- Use direction: rtl when videoSpec.direction is rtl.
+- Use proper Arabic font fallback.
+- Keep text clean and readable.
+
+Visual components:
+AirplaneVisual:
+- Animated airplane icon or SVG.
+- Move from left to right or right to left depending on language direction.
+- Suitable for travel ads.
+
+RouteMap:
+- Draw simple route line between two points.
+- Animated dashed line.
+- Useful for travel videos.
+
+PriceBadge:
+- Big animated price badge.
+- Used for offers and ads.
+
+CTA:
+- Show brand CTA text.
+- Show phone number.
+- Show website if available.
+- Show logo if available.
+
+Background:
+- Support gradient.
+- Support image background.
+- Support video background.
+- Support abstract animated shapes.
+
+JSON editor:
+Use Monaco Editor or CodeMirror.
+Features:
+- Syntax highlighting.
+- Auto formatting.
+- JSON parse error detection.
+- Zod validation error panel.
+- Example JSON button.
+- Copy JSON button.
+- Download JSON button.
+- Upload JSON file button.
+
+Example JSON templates:
+Create these built-in examples:
+1. Travel Ad Arabic
+2. Product Promo English
+3. Educational Explainer Arabic
+4. Corporate Announcement English
+5. Social Media Offer Arabic
+
+Each example must be valid and render correctly.
+
+Render API:
+
+POST /api/render
+
+Request:
+{
+  "projectId": "string",
+  "videoSpec": VideoSpec
+}
+
+Steps:
+1. Validate videoSpec using Zod.
+2. Create render job.
+3. Add job to BullMQ.
+4. Return job id.
+
+Render worker:
+- Bundle Remotion project.
+- Select JsonPromptVideo composition.
+- Render MP4.
+- Save output file.
+- Update job status.
+- Update project outputUrl.
+- Handle errors clearly.
+
+Rendering settings:
+- Codec: h264
+- Format: mp4
+- Pixel format: yuv420p
+- FPS from JSON
+- Resolution from JSON
+- Safe concurrency based on CPU count
+
+Preview:
+Use @remotion/player:
+- component={PromptVideo}
+- inputProps={{ videoSpec }}
+- compositionWidth={videoSpec.width}
+- compositionHeight={videoSpec.height}
+- durationInFrames={videoSpec.durationSeconds * videoSpec.fps}
+- fps={videoSpec.fps}
+- controls enabled
+- loop optional
+- responsive container
+
+Important:
+The preview must update immediately when the JSON changes and is valid.
+
+Error handling:
+Show friendly errors:
+- Invalid JSON syntax
+- Missing required field
+- Wrong format value
+- Scene durations do not match total duration
+- Invalid color
+- Missing scenes
+- Unsupported animation
+- Unsupported visualType
+
+The error panel should show:
+- Field path
+- Error message
+- Suggested fix
+
+Example:
+scenes[1].durationSeconds: Expected number, received string.
+
+MVP features:
+- Paste JSON
+- Validate JSON
+- Preview video
+- Save project
+- Render MP4
+- Download MP4
+- Load example JSON
+- Upload logo
+- Upload background image
+- Upload audio
+- Basic scene timeline
+
+Do not build:
+- AI prompt generation
+- Text-to-video AI
+- AI image generation
+- AI voice generation
+- User-generated code execution
+- Complex After Effects timeline
+
+Optional visual editor:
+After JSON validation, show a simple visual form where the user can edit:
+- title
+- duration
+- brand colors
+- scenes
+- scene text
+- scene duration
+- animation
+- visualType
+Then sync edits back to the JSON editor.
+
+Landing page copy:
+Headline:
+“Turn JSON into professional videos with Remotion.”
+
+Subheadline:
+“Build dynamic videos from structured JSON prompts. No AI API required. No manual editing. Just JSON, preview, and export.”
+
+CTA:
+“Start Building”
+
+Arabic support:
+The video rendering system must handle Arabic correctly.
+Arabic text must not be reversed.
+Use CSS:
+direction: rtl;
+unicode-bidi: plaintext;
+text-align: center;
+Use good Arabic font fallback:
+"Tajawal", "Cairo", "Arial", sans-serif
+
+Package scripts:
+- npm run dev
+- npm run build
+- npm run start
+- npm run remotion:preview
+- npm run worker
+- npm run render:test
+
+Environment variables:
+DATABASE_URL=
+REDIS_URL=
+NEXT_PUBLIC_APP_URL=
+STORAGE_TYPE=local
+STORAGE_PATH=./public/renders
+
+Do not include:
+AI_API_KEY
+OPENAI_API_KEY
+GEMINI_API_KEY
+ANTHROPIC_API_KEY
+
+Because this app must not use AI API.
+
+README must include:
+1. Project overview
+2. How JSON-to-video works
+3. How to run locally
+4. How to create a JSON video prompt
+5. VideoSpec schema explanation
+6. Example JSON
+7. Render instructions
+8. Deployment notes
+9. Limitations
+10. Future improvements
+
+Acceptance criteria:
+- The app runs locally.
+- User can paste valid JSON and see video preview.
+- Invalid JSON shows clear errors.
+- Arabic text renders correctly.
+- User can render MP4.
+- User can download MP4.
+- No AI API is used anywhere.
+- Remotion templates are safe and predefined.
+- Code is clean, modular, typed, and production-ready.
+- The system can be extended later with more templates.
+
+Now build the full MVP step by step.
+Start with the file structure.
+Then implement the VideoSpec Zod schema.
+Then implement the Remotion composition.
+Then implement the JSON editor.
+Then implement preview.
+Then implement render API.
+Then implement render worker.
+Then implement dashboard and project saving.
